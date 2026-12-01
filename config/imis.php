@@ -21,3 +21,12 @@ function imis_portal_url(): string
 {
     return (string) (getenv('IMIS_PORTAL_URL') ?: '');
 }
+
+/**
+ * The key IMIS generated for this system's Executive Dashboard feed
+ * (api/imis_summary.php). Blank = the feed answers 404.
+ */
+function imis_feed_key(): string
+{
+    return (string) (getenv('IMIS_FEED_KEY') ?: '');
+}

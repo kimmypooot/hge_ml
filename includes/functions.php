@@ -390,6 +390,54 @@ function get_application_years(PDO $pdo): array
     return $years;
 }
 
+/**
+ * The Executive Dashboard summary feed's figures (api/imis_summary.php):
+ * totals only, in IMIS's summary feed format (version 1, new-imis
+ * docs/executive-feed.md). IMIS calls this every 30 minutes with the key it
+ * generated as a bearer token (IMIS_FEED_KEY). The figures are starters
+ * until management agrees which ones to track.
+ *
+ * @return list<array<string, mixed>>
+ */
+function get_imis_summary(PDO $pdo): array
+{
+    $year = (int) date('Y');
+
+    $breakdown = [];
+    foreach (get_honor_type_breakdown($pdo) as $honor => $total) {
+        $breakdown[] = ['label' => $honor, 'value' => $total];
+    }
+
+    return [
+        [
+            'key' => 'graduates.total',
+            'label' => 'Total Latin Honor records',
+            'value' => (int) $pdo->query('SELECT COUNT(*) FROM latin_honor_graduates')->fetchColumn(),
+            'unit' => 'count',
+            'breakdown' => $breakdown,
+        ],
+        [
+            'key' => 'applications.pending',
+            'label' => 'Applications awaiting review',
+            'value' => (int) $pdo->query('SELECT COUNT(*) FROM graduate_applications WHERE approved_at IS NULL')->fetchColumn(),
+            'unit' => 'count',
+        ],
+        [
+            'key' => 'applications.filed_year',
+            'label' => 'Applications filed this year',
+            'value' => get_applied_count_by_year($pdo, $year),
+            'unit' => 'count',
+            'period' => (string) $year,
+        ],
+        [
+            'key' => 'schools.active',
+            'label' => 'Active schools in the masterlist',
+            'value' => (int) $pdo->query("SELECT COUNT(*) FROM schools WHERE status = 'active'")->fetchColumn(),
+            'unit' => 'count',
+        ],
+    ];
+}
+
 function get_distinct_graduation_years(PDO $pdo): array
 {
     $stmt = $pdo->query('SELECT DISTINCT graduation_year FROM latin_honor_graduates ORDER BY graduation_year DESC');

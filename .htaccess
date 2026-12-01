@@ -1,5 +1,8 @@
 # IMIS calls POST /sso/logout when someone signs out of IMIS (docs/sso-logout.md in IMIS).
+# IMIS calls GET /api/imis/summary every 30 minutes for the Executive Dashboard
+# feed (new-imis docs/executive-feed.md).
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^sso/logout/?$ sso_logout.php [L]
+    RewriteRule ^api/imis/summary/?$ api/imis_summary.php [L]
 </IfModule>
